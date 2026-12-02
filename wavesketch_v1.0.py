@@ -296,6 +296,13 @@ def run_gui():
     SCREEN, GRID, GRID_MAJOR, TRACE, LABEL = "#0e1418", "#1f2b33", "#34495a", "#ffd23f", "#5f8aa0"
     PAD = 10
 
+    # ---- dark theme palette ----
+    BG, PANEL, FIELD, LINE = "#14191d", "#1b2227", "#10151a", "#2e3840"
+    FG, MUTED = "#e4e8eb", "#94a1ab"
+    ACCENT, ACCENT_FG, DANGER = "#ffc533", "#1a1400", "#ff8a80"
+    BTN, BTN_HOVER, BTN_ON = "#26313a", "#31404c", "#46607a"
+    FLAT, FLAT_HOVER, FLAT_ON = "#1f4466", "#2a5a85", "#3a76a8"
+
     class App:
         def __init__(self, root):
             self.root = root
@@ -341,16 +348,60 @@ def run_gui():
                 style.theme_use("clam")
             except tk.TclError:
                 pass
-            style.configure("Big.TLabel", font=("Segoe UI", 13, "bold"))
-            style.configure("Head.TLabel", font=("Segoe UI", 9, "bold"), foreground="#5d6872")
-            style.configure("Err.TLabel", foreground="#b3261e")
-            style.configure("Accent.TButton", font=("Segoe UI", 10, "bold"))
+            self.root.configure(bg=BG)
+            style.configure(".", background=BG, foreground=FG, bordercolor=LINE,
+                            lightcolor=LINE, darkcolor=LINE, troughcolor=FIELD,
+                            focuscolor=ACCENT, insertcolor=FG, fieldbackground=FIELD,
+                            selectbackground=ACCENT, selectforeground=ACCENT_FG)
+            style.configure("TFrame", background=BG)
+            style.configure("TLabel", background=BG, foreground=FG)
+            style.configure("TLabelframe", background=BG, bordercolor=LINE,
+                            lightcolor=LINE, darkcolor=LINE)
+            style.configure("TLabelframe.Label", background=BG, foreground=MUTED)
+            style.configure("TButton", background=BTN, foreground=FG, bordercolor=LINE,
+                            lightcolor=BTN, darkcolor=BTN, padding=(8, 3))
+            style.map("TButton",
+                      background=[("pressed", BTN_ON), ("active", BTN_HOVER)],
+                      lightcolor=[("pressed", BTN_ON), ("active", BTN_HOVER)],
+                      darkcolor=[("pressed", BTN_ON), ("active", BTN_HOVER)],
+                      foreground=[("pressed", "#ffffff"), ("active", "#ffffff")])
+            style.configure("TEntry", fieldbackground=FIELD, foreground=FG,
+                            insertcolor=FG, bordercolor=LINE, lightcolor=LINE, darkcolor=LINE)
+            style.map("TEntry", bordercolor=[("focus", ACCENT)], lightcolor=[("focus", ACCENT)],
+                      darkcolor=[("focus", ACCENT)])
+            style.configure("TCombobox", fieldbackground=FIELD, background=BTN, foreground=FG,
+                            arrowcolor=FG, bordercolor=LINE, lightcolor=LINE, darkcolor=LINE,
+                            selectbackground=FIELD, selectforeground=FG)
+            style.map("TCombobox", fieldbackground=[("readonly", FIELD)],
+                      foreground=[("readonly", FG)], background=[("active", BTN_HOVER)],
+                      bordercolor=[("focus", ACCENT)])
+            style.configure("TSpinbox", fieldbackground=FIELD, background=BTN, foreground=FG,
+                            arrowcolor=FG, bordercolor=LINE, lightcolor=LINE, darkcolor=LINE)
+            style.map("TSpinbox", background=[("active", BTN_HOVER)], bordercolor=[("focus", ACCENT)])
+            style.configure("Vertical.TScrollbar", background=BTN, troughcolor=BG,
+                            arrowcolor=FG, bordercolor=BG, lightcolor=BTN, darkcolor=BTN)
+            style.map("Vertical.TScrollbar", background=[("active", BTN_HOVER)])
+            # drop-down list of the comboboxes
+            self.root.option_add("*TCombobox*Listbox.background", FIELD)
+            self.root.option_add("*TCombobox*Listbox.foreground", FG)
+            self.root.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+            self.root.option_add("*TCombobox*Listbox.selectForeground", ACCENT_FG)
+            style.configure("Big.TLabel", font=("Segoe UI", 13, "bold"), foreground=ACCENT)
+            style.configure("Head.TLabel", font=("Segoe UI", 9, "bold"), foreground=MUTED)
+            style.configure("Err.TLabel", foreground=DANGER)
+            style.configure("Accent.TButton", font=("Segoe UI", 10, "bold"),
+                            background=ACCENT, foreground=ACCENT_FG,
+                            lightcolor=ACCENT, darkcolor=ACCENT, bordercolor=ACCENT)
+            style.map("Accent.TButton", background=[("pressed", "#e0a800"), ("active", "#ffd45c")],
+                      lightcolor=[("pressed", "#e0a800"), ("active", "#ffd45c")],
+                      darkcolor=[("pressed", "#e0a800"), ("active", "#ffd45c")],
+                      foreground=[("pressed", ACCENT_FG), ("active", ACCENT_FG)])
 
             # status bar first, so it never gets squeezed out when the window shrinks
             bar = ttk.Frame(self.root, relief="sunken")
             bar.pack(fill="x", side="bottom")
             ttk.Label(bar, text="Freeware by %s" % AUTHOR, font=("Segoe UI", 7),
-                      foreground="#000000", padding=(8, 4, 10, 4)).pack(side="right")
+                      foreground="#d5dce1", padding=(8, 4, 10, 4)).pack(side="right")
             ttk.Label(bar, textvariable=self.status, anchor="w",
                       padding=(12, 4)).pack(side="left", fill="x", expand=True)
 
@@ -380,8 +431,11 @@ def run_gui():
             self.b_draw = ttk.Button(tb, text="Draw", command=lambda: self.set_mode("draw"))
             self.b_line = ttk.Button(tb, text="Line", command=lambda: self.set_mode("line"))
             # Flat (clear the board) gets its own light-blue colour
-            style.configure("Flat.TButton", background="#cfe0f0")
-            style.map("Flat.TButton", background=[("pressed", "#9fc0e0"), ("active", "#b8d3ec")])
+            style.configure("Flat.TButton", background=FLAT, lightcolor=FLAT, darkcolor=FLAT)
+            style.map("Flat.TButton",
+                      background=[("pressed", FLAT_ON), ("active", FLAT_HOVER)],
+                      lightcolor=[("pressed", FLAT_ON), ("active", FLAT_HOVER)],
+                      darkcolor=[("pressed", FLAT_ON), ("active", FLAT_HOVER)])
             buttons = [
                 ttk.Button(tb, text="Flat", command=self.flat, style="Flat.TButton"),
                 self.b_draw, self.b_line,
@@ -415,8 +469,7 @@ def run_gui():
             holder = ttk.Frame(main)
             holder.grid(row=0, column=1, sticky="ns")
             holder.rowconfigure(0, weight=1)
-            bg = ttk.Style().lookup("TFrame", "background") or "#dcdad5"
-            self.rc = tk.Canvas(holder, highlightthickness=0, bd=0, background=bg, width=360)
+            self.rc = tk.Canvas(holder, highlightthickness=0, bd=0, background=BG, width=360)
             vsb = ttk.Scrollbar(holder, orient="vertical", command=self.rc.yview)
             self.rc.configure(yscrollcommand=vsb.set)
             self.rc.grid(row=0, column=0, sticky="ns")
@@ -450,7 +503,11 @@ def run_gui():
             fr = ttk.LabelFrame(right, text=" Formula ", padding=10)
             fr.pack(fill="x", pady=(0, 10))
             ttk.Label(fr, text="y(t) =   result -1...+1, t from 0 to 1 over one period").pack(anchor="w")
-            self.fx = tk.Text(fr, height=3, width=42, font=("Consolas", 10), wrap="word")
+            self.fx = tk.Text(fr, height=3, width=42, font=("Consolas", 10), wrap="word",
+                              bg=FIELD, fg=FG, insertbackground=ACCENT, relief="flat",
+                              selectbackground=ACCENT, selectforeground=ACCENT_FG,
+                              highlightthickness=1, highlightbackground=LINE,
+                              highlightcolor=ACCENT, padx=6, pady=4)
             self.fx.insert("1.0", "sin(x) + 0.3*sin(3*x)")
             self.fx.pack(fill="x", pady=4)
             self.fx.bind("<Control-Return>", lambda e: (self.apply_fx(False), "break")[1])
@@ -465,7 +522,7 @@ def run_gui():
             self.preset = ttk.Combobox(prow, state="readonly", values=[p[0] for p in PRESETS], width=18)
             self.preset.pack(side="left", padx=6)
             self.preset.bind("<<ComboboxSelected>>", self.on_preset)
-            ttk.Label(fr, wraplength=330, foreground="#5d6872", justify="left",
+            ttk.Label(fr, wraplength=330, foreground=MUTED, justify="left",
                       text="Variables: t 0...1, x = 2*pi*t, i index, N points, y current value.\n"
                            "Math: sin cos exp abs sqrt pi floor ... (^ or ** for power)\n"
                            "Helpers: sq(x) tri(x) saw(x) pulse(x,duty) noise() step(t,t0) "
@@ -482,7 +539,7 @@ def run_gui():
             cb.grid(row=1, column=0, columnspan=2, sticky="ew")
             cb.bind("<<ComboboxSelected>>", lambda e: self.on_model())
             ttk.Label(g, textvariable=self.model_info, wraplength=330,
-                      foreground="#5d6872").grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 8))
+                      foreground=MUTED).grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 8))
             ttk.Label(g, text="Desired frequency (Hz)").grid(row=3, column=0, sticky="w")
             ttk.Label(g, textvariable=self.pts_label).grid(row=3, column=1, sticky="w", padx=(10, 0))
             ttk.Entry(g, textvariable=self.freq).grid(row=4, column=0, sticky="ew")
@@ -500,7 +557,7 @@ def run_gui():
             row = ttk.Frame(fq)
             row.pack(fill="x", pady=(8, 0))
             ttk.Button(row, text="Best points for this frequency", command=self.fit_points).pack(side="left")
-            ttk.Label(fq, textvariable=self.note, wraplength=330, foreground="#5d6872").pack(anchor="w", pady=(6, 0))
+            ttk.Label(fq, textvariable=self.note, wraplength=330, foreground=MUTED).pack(anchor="w", pady=(6, 0))
 
             # export
             fe = ttk.LabelFrame(right, text=" Export ", padding=10)
@@ -852,6 +909,17 @@ def run_gui():
         pass
     root = tk.Tk()
     App(root)
+    try:                                   # dark title bar on Windows 10/11
+        import ctypes
+        root.update_idletasks()
+        hwnd = ctypes.windll.user32.GetParent(root.winfo_id())
+        on = ctypes.c_int(1)
+        for attr in (20, 19):              # DWMWA_USE_IMMERSIVE_DARK_MODE (new / old id)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(on), ctypes.sizeof(on))
+        root.withdraw()                    # redraw the frame so the change shows at once
+        root.deiconify()
+    except Exception:
+        pass
     root.mainloop()
 
 

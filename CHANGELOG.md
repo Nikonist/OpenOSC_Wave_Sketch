@@ -9,3 +9,4 @@ First release.
 - Edit tools: Flat, Undo, Smooth, Normalize, Invert, Reverse, Noise
 - Sample rate helper for ZT706S and ZT703S
 - Save and open OpenOSC AWG CSV files (codes 0-4095)
+- Dark theme

@@ -14,6 +14,7 @@ Wave Sketch is a small Windows/desktop app for making your own arbitrary wavefor
 - **Sample rate helper**: type the frequency you want and it shows the Sample rate to set with F2 on the scope, and the frequency the scope will show
 - **ZT706S and ZT703S** point limits and sample rates
 - **Save / open CSV** in the OpenOSC AWG format
+- **Dark theme**
 - Needs only Python, no extra packages
 
 ## Supported models
